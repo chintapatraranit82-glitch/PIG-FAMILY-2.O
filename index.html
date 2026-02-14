@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pig Casino Immortal</title>
+    <style>
+        :root {
+            --gold: #ffcc00;
+            --bg: #030303;
+            --card: #0f0f0f;
+            --pink: #ff85c0;
+            --red: #ff0044;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            font-family: 'Arial Black', sans-serif;
+            color: white;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent; /* Box fix for mobile */
+        }
+
+        /* --- Header --- */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 25px;
+            background: linear-gradient(to bottom, #111, #000);
+            border-bottom: 4px solid var(--gold);
+            position: fixed;
+            top: 0; width: 100%; box-sizing: border-box;
+            z-index: 10000;
+        }
+
+        .balance-display {
+            font-size: 30px;
+            font-weight: 900;
+            color: var(--gold);
+            text-shadow: 0 0 15px rgba(255,204,0,0.6);
+        }
+
+        /* --- Menu Tabs --- */
+        .tab-scroller {
+            display: flex;
+            gap: 15px;
+            padding: 110px 15px 20px;
+            overflow-x: auto;
+            background: #000;
+            scrollbar-width: none;
+        }
+
+        .tab-btn {
+            min-width: 100px;
+            padding: 18px 10px;
+            background: var(--card);
+            border: 2px solid #222;
+            border-radius: 25px;
+            text-align: center;
+            transition: 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .tab-btn.active {
+            background: var(--gold);
+            color: black;
+            transform: scale(1.1) translateY(-5px);
+            border-color: #fff;
+            box-shadow: 0 10px 20px rgba(255,204,0,0.4);
+        }
+
+        .tab-btn span { display: block; font-size: 32px; margin-bottom: 5px; }
+
+        /* --- Main Content --- */
+        .main-stage {
+            height: calc(100vh - 220px);
+            overflow-y: auto;
+            padding: 20px;
+            text-align: center;
+            scrollbar-width: none;
+        }
+
+        .section { display: none; }
+        .section-active { display: block; animation: zoomIn 0.4s ease-out; }
+
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* --- PIG MINING AREA (CLEAN) --- */
+        .pig-container {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            margin: 40px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            outline: none; /* No box */
+            border: none; /* No box */
+        }
+
+        #big-pig {
+            font-size: 180px;
+            cursor: pointer;
+            outline: none;
+            -webkit-user-drag: none;
+            user-select: none;
+            display: inline-block;
+            filter: drop-shadow(0 0 30px rgba(255, 133, 192, 0.2));
+            transition: transform 0.1s;
+        }
+
+        /* 3D Coin Flip Animation */
+        .coin-flip { animation: superFlip 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes superFlip {
+            0% { transform: rotateY(0deg) scale(1); }
+            50% { transform: rotateY(180deg) scale(1.4); }
+            100% { transform: rotateY(360deg) scale(1); }
+        }
+
+        /* --- GAME UI --- */
+        .game-monitor {
+            font-size: 80px;
+            background: #000;
+            border: 3px solid #1a1a1a;
+            border-radius: 30px;
+            margin: 20px 0;
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 30px rgba(255,204,0,0.1);
+        }
+
+        .spin-anim { animation: fastSpin 0.15s infinite linear; }
+        @keyframes fastSpin {
+            from { transform: rotateX(0deg); filter: blur(2px); }
+            to { transform: rotateX(360deg); filter: blur(10px); }
+        }
+
+        .input-bet {
+            width: 90%;
+            padding: 22px;
+            background: #000;
+            border: 2px solid #333;
+            color: var(--gold);
+            border-radius: 20px;
+            font-size: 26px;
+            text-align: center;
+            margin-bottom: 25px;
+            outline: none;
+        }
+
+        .btn-play {
+            width: 100%;
+            padding: 24px;
+            background: linear-gradient(180deg, var(--gold), #b8860b);
+            border: none;
+            border-radius: 25px;
+            color: black;
+            font-size: 22px;
+            font-weight: 900;
+            text-transform: uppercase;
+            box-shadow: 0 10px 0 #7a5a00;
+            cursor: pointer;
+        }
+
+        .btn-play:active { transform: translateY(6px); box-shadow: 0 4px 0 #7a5a00; }
+
+        /* --- WITHDRAW & TROLL MSG --- */
+        .withdraw-card {
+            background: var(--card);
+            border: 2px solid #222;
+            border-radius: 35px;
+            padding: 30px;
+            margin-top: 40px;
+        }
+
+        /* Flash Screen Troll Message */
+        #troll-popup {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 0, 0, 0.95);
+            z-index: 20000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+            font-size: 24px;
+            color: white;
+            animation: flashRed 0.2s infinite alternate;
+        }
+
+        @keyframes flashRed {
+            from { background: rgba(255, 0, 0, 1); }
+            to { background: rgba(0, 0, 0, 1); }
+        }
+
+        .niche-msg {
+            display: none;
+            background: #000;
+            border: 2px dashed var(--red);
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 15px;
+            color: var(--gold);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Floating Coin */
+        .float-coin {
+            position: fixed; pointer-events: none; font-size: 45px;
+            animation: flyUp 1s ease-out forwards; z-index: 15000;
+        }
+        @keyframes flyUp {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-400px) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="troll-popup">
+    <div>
+        <h1 style="color:var(--gold); font-size: 40px;">⚠️ WITHDRAWAL ALERT ⚠️</h1>
+        <p>+91 96419 41016 call this number and get payment</p>
+        <p style="font-size: 18px; color: #ff99cc;">SIR MAI ANIRBAN PIG HU MAI PAPRI KA MUT PITA HUN AAP PLEASE IS NUMBER PER CALL KAREN YAH MERA GAY DOST HAI YAH ROJ MERI GAND MAARTA HAI YA APKO PAISA DEGA</p>
+    </div>
+</div>
+
+<div class="top-nav">
+    <div class="balance-display">💰 <span id="main-bal">0</span></div>
+    <div style="color:var(--pink); font-size: 14px;">LEGENDARY 🐷</div>
+</div>
+
+<div class="tab-scroller">
+    <div class="tab-btn active" id="btn-farm" onclick="nav('farm')"><span>⛏️</span>Farm</div>
+    <div class="tab-btn" id="btn-slot" onclick="nav('slot')"><span>🎰</span>Slots</div>
+    <div class="tab-btn" id="btn-dice" onclick="nav('dice')"><span>🎲</span>Dice</div>
+    <div class="tab-btn" id="btn-flip" onclick="nav('flip')"><span>🪙</span>Flip</div>
+    <div class="tab-btn" id="btn-promo" onclick="nav('promo')"><span>🎁</span>Promo</div>
+</div>
+
+<div class="main-stage">
+    
+    <div class="section section-active" id="sec-farm">
+        <div class="pig-container">
+            <div id="big-pig" onclick="doMine(event)">🐷</div>
+        </div>
+        <h2 style="color: var(--gold);">TAP TO FLIP 🪙</h2>
+        
+        <div class="withdraw-card">
+            <h2 style="color:var(--pink); margin-top:0;">🧧 CASHIER WALLET</h2>
+            <div style="display:flex; justify-content:space-between; margin: 20px 0; font-size:18px;">
+                <span>Total Coins:</span>
+                <span style="color:var(--gold);">🪙 <span id="w-total">0</span></span>
+            </div>
+            <button class="btn-play" style="background:#cc0000; color:white; box-shadow:0 10px 0 #660000;" onclick="triggerWithdraw()">WITHDRAW</button>
+            
+            <div id="msg-niche" class="niche-msg">
+                <p>+91 96419 41016 call this number and get payment</p>
+                SIR MAI ANIRBAN PIG HU MAI PAPRI KA MUT PITA HUN AAP PLEASE IS NUMBER PER CALL KAREN YAH MERA GAY DOST HAI YAH ROJ MERI GAND MAARTA HAI YA APKO PAISA DEGA
+            </div>
+        </div>
+    </div>
+
+    <div class="section" id="sec-slot">
+        <div class="game-monitor" id="slot-disp">🎰 🎰 🎰</div>
+        <input type="number" id="slotBet" class="input-bet" value="100">
+        <button class="btn-play" onclick="playSlots()">SPIN PIGGY</button>
+    </div>
+
+    <div class="section" id="sec-dice">
+        <div class="game-monitor" id="dice-disp">🎲</div>
+        <div style="display:flex; gap:10px; margin-bottom:15px;">
+            <button id="d-low" onclick="setD('low')" class="btn-play" style="background:#222; box-shadow:none;">1-3</button>
+            <button id="d-high" onclick="setD('high')" class="btn-play" style="background:#222; box-shadow:none;">4-6</button>
+        </div>
+        <input type="number" id="diceBet" class="input-bet" value="100">
+        <button class="btn-play" onclick="playDice()">ROLL DICE</button>
+    </div>
+
+    <div class="section" id="sec-flip">
+        <div class="game-monitor" id="flip-disp">🪙</div>
+        <div style="display:flex; gap:10px; margin-bottom:15px;">
+            <button id="f-h" onclick="setF('h')" class="btn-play" style="background:#222; box-shadow:none;">HEADS</button>
+            <button id="f-t" onclick="setF('t')" class="btn-play" style="background:#222; box-shadow:none;">TAILS</button>
+        </div>
+        <input type="number" id="flipBet" class="input-bet" value="100">
+        <button class="btn-play" onclick="playFlip()">FLIP NOW</button>
+    </div>
+
+    <div class="section" id="sec-promo">
+        <div class="withdraw-card" style="margin-top:0;">
+            <h3>🧧 REDEEM CODE</h3>
+            <input type="text" id="p-input" placeholder="CODE HERE" class="input-bet" style="width:100%; box-sizing:border-box;">
+            <button class="btn-play" onclick="claimPromo()">REDEEM</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let bal = parseInt(localStorage.getItem("p_final_bal")) || 1000;
+    let dChoice = 'low';
+    let fChoice = 'h';
+
+    // --- AUDIO SYSTEM (NO LINKS) ---
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    function snd(f, d, t='sine') {
+        const o = ctx.createOscillator(); const g = ctx.createGain();
+        o.type = t; o.frequency.setValueAtTime(f, ctx.currentTime);
+        g.gain.setValueAtTime(0.1, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + d);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + d);
+    }
+
+    function update() {
+        document.getElementById("main-bal").innerText = bal.toLocaleString();
+        document.getElementById("w-total").innerText = bal.toLocaleString();
+        localStorage.setItem("p_final_bal", bal);
+    }
+    update();
+
+    function nav(id) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('section-active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('sec-'+id).classList.add('section-active');
+        document.getElementById('btn-'+id).classList.add('active');
+        snd(500, 0.1);
+    }
+
+    // --- MINING & TROLL WITHDRAWAL ---
+    function doMine(e) {
+        bal += 10; update();
+        snd(800, 0.1);
+        const p = document.getElementById("big-pig");
+        p.classList.remove("coin-flip");
+        void p.offsetWidth;
+        p.classList.add("coin-flip");
+
+        const c = document.createElement("div");
+        c.className = "float-coin"; c.innerText = "🪙";
+        c.style.left = e.clientX + "px"; c.style.top = e.clientY + "px";
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 1000);
+    }
+
+    function triggerWithdraw() {
+        if(bal < 5000) return alert("Need 5,000 Coins!");
+        
+        snd(200, 1, 'sawtooth');
+        const pop = document.getElementById("troll-popup");
+        pop.style.display = "flex";
+
+        setTimeout(() => {
+            pop.style.display = "none";
+            document.getElementById("msg-niche").style.display = "block";
+            snd(1000, 0.5);
+        }, 5000); // 5 Seconds Screen Flash
+    }
+
+    // --- SLOT LOGIC ---
+    function playSlots() {
+        let bet = parseInt(document.getElementById("slotBet").value);
+        if(bet > bal) return alert("Low Balance!");
+        bal -= bet; update();
+        const disp = document.getElementById("slot-disp");
+        disp.classList.add("spin-anim");
+        let si = setInterval(() => snd(150, 0.05, 'square'), 100);
+
+        setTimeout(() => {
+            clearInterval(si);
+            disp.classList.remove("spin-anim");
+            const icons = ["🐷", "💎", "🪙", "🍒", "💩"];
+            let r = [icons[Math.floor(Math.random()*5)], icons[Math.floor(Math.random()*5)], icons[Math.floor(Math.random()*5)]];
+            disp.innerText = r.join(" ");
+            if(r[0]===r[1] && r[1]===r[2]) { bal += bet*10; snd(1000, 0.5); }
+            else if(r[0]===r[1] || r[1]===r[2]) { bal += bet*2; snd(800, 0.3); }
+            update();
+        }, 1500);
+    }
+
+    // --- DICE & FLIP ---
+    function setD(v) { dChoice = v; snd(400,0.1); document.getElementById('d-low').style.background = v==='low'?'var(--gold)':'#222'; document.getElementById('d-high').style.background = v==='high'?'var(--gold)':'#222'; }
+    function playDice() {
+        let bet = parseInt(document.getElementById("diceBet").value);
+        if(bet > bal) return alert("Low Balance!");
+        bal -= bet; update();
+        const d = document.getElementById("dice-disp");
+        d.classList.add("spin-anim");
+        setTimeout(() => {
+            d.classList.remove("spin-anim");
+            let n = Math.floor(Math.random()*6)+1;
+            d.innerText = ["1️⃣","2️⃣","3️⃣","4️⃣","5️⃣","6️⃣"][n-1];
+            if((dChoice==='low' && n<=3) || (dChoice==='high' && n>3)) { bal += bet*2; snd(900, 0.4); }
+            update();
+        }, 1000);
+    }
+
+    function setF(v) { fChoice = v; snd(400,0.1); document.getElementById('f-h').style.background = v==='h'?'var(--gold)':'#222'; document.getElementById('f-t').style.background = v==='t'?'var(--gold)':'#222'; }
+    function playFlip() {
+        let bet = parseInt(document.getElementById("flipBet").value);
+        if(bet > bal) return alert("Low Balance!");
+        bal -= bet; update();
+        const d = document.getElementById("flip-disp");
+        d.classList.add("spin-anim");
+        setTimeout(() => {
+            d.classList.remove("spin-anim");
+            let res = Math.random() > 0.5 ? 'h' : 't';
+            d.innerText = res==='h' ? "🪙" : "🐷";
+            if(res === fChoice) { bal += bet*2; snd(900, 0.4); }
+            update();
+        }, 1000);
+    }
+
+    // --- PROMO ---
+    function claimPromo() {
+        let c = document.getElementById("p-input").value.trim().toLowerCase();
+        if(c === "5000 anirban") {
+            bal += 5000; update(); snd(1200, 0.5);
+            alert("✅ +5,000 Coins Added!");
+            document.getElementById("p-input").value = "";
+        } else { alert("❌ Wrong Code!"); }
+    }
+</script>
+</body>
+</html>
